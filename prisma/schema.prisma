@@ -1,0 +1,175 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────
+
+enum Role {
+  PATIENT
+  DOCTOR
+  ADMIN
+}
+
+enum AppointmentStatus {
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+enum Weekday {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+// ─── User ────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  full_name     String
+  email         String    @unique
+  password_hash String
+  phone         String?
+  date_of_birth DateTime?
+  role          Role      @default(PATIENT)
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+  deleted_at    DateTime?
+
+  appointments Appointment[]
+  doctor       Doctor?
+
+  @@map("users")
+}
+
+// ─── Specialization ──────────────────────────────────────
+
+model Specialization {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  doctors      Doctor[]
+  appointments Appointment[]
+
+  @@map("specializations")
+}
+
+// ─── Doctor ──────────────────────────────────────────────
+
+model Doctor {
+  id                 String   @id @default(cuid())
+  user_id            String?  @unique
+  full_name          String
+  email              String
+  phone              String?
+  specialization_id  String
+  bio                String
+  photo_url          String
+  consultation_price Decimal  @db.Decimal(10, 2)
+  is_active          Boolean  @default(true)
+  created_at         DateTime @default(now())
+  updated_at         DateTime @updatedAt
+
+  user           User?           @relation(fields: [user_id], references: [id], onDelete: SetNull)
+  specialization Specialization  @relation(fields: [specialization_id], references: [id])
+  schedules      DoctorSchedule[]
+  appointments   Appointment[]
+
+  @@map("doctors")
+}
+
+// ─── DoctorSchedule ──────────────────────────────────────
+
+model DoctorSchedule {
+  id                    String  @id @default(cuid())
+  doctor_id             String
+  weekday               Weekday
+  start_time            String  // HH:mm format in UTC
+  end_time              String  // HH:mm format in UTC
+  slot_duration_minutes Int     @default(30)
+  is_active             Boolean @default(true)
+
+  doctor Doctor @relation(fields: [doctor_id], references: [id], onDelete: Cascade)
+
+  @@unique([doctor_id, weekday])
+  @@map("doctor_schedules")
+}
+
+// ─── Appointment ─────────────────────────────────────────
+
+model Appointment {
+  id                String            @id @default(cuid())
+  patient_id        String
+  doctor_id         String
+  specialization_id String
+  appointment_date  DateTime          @db.Date
+  appointment_time  String            // HH:mm format
+  start_datetime    DateTime
+  end_datetime      DateTime
+  status            AppointmentStatus @default(CONFIRMED)
+  notes             String?
+  created_at        DateTime          @default(now())
+  updated_at        DateTime          @updatedAt
+
+  patient        User           @relation(fields: [patient_id], references: [id], onDelete: Cascade)
+  doctor         Doctor         @relation(fields: [doctor_id], references: [id], onDelete: Cascade)
+  specialization Specialization @relation(fields: [specialization_id], references: [id])
+
+  @@unique([doctor_id, start_datetime])
+  @@index([patient_id])
+  @@index([doctor_id, appointment_date])
+  @@map("appointments")
+}
+
+// ─── Review ──────────────────────────────────────────────
+
+model Review {
+  id           String   @id @default(cuid())
+  patient_name String
+  rating       Int      // 1-5
+  text         String
+  is_published Boolean  @default(false)
+  created_at   DateTime @default(now())
+
+  @@map("reviews")
+}
+
+// ─── GalleryItem ─────────────────────────────────────────
+
+model GalleryItem {
+  id         String  @id @default(cuid())
+  image_url  String
+  alt_text   String
+  sort_order Int     @default(0)
+  is_visible Boolean @default(true)
+
+  @@map("gallery_items")
+}
+
+// ─── ClinicSettings ──────────────────────────────────────
+
+model ClinicSettings {
+  id            String @id @default("singleton")
+  clinic_name   String
+  phone         String
+  email         String
+  address       String
+  map_embed_url String
+  opening_hours String // JSON string or formatted text
+  timezone      String @default("UTC")
+
+  @@map("clinic_settings")
+}

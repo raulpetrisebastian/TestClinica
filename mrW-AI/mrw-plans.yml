@@ -1,0 +1,22 @@
+plans:
+  - id: medical-clinic-mvp
+    name: "Medical Clinic App — Full MVP"
+    spec: /Users/raul/testClinica/medical_clinic_agent_brief.md
+    created: 2026-03-18
+    status: complete
+    task_count: 29
+    session_groups:
+      - name: "Foundation"
+        tasks: [MRW-001, MRW-002, MRW-003, MRW-004, MRW-005, MRW-006]
+      - name: "Public Website"
+        tasks: [MRW-007, MRW-008, MRW-009, MRW-010, MRW-011]
+      - name: "Booking Engine"
+        tasks: [MRW-012, MRW-013, MRW-014, MRW-015, MRW-016]
+      - name: "Patient Dashboard"
+        tasks: [MRW-017, MRW-018, MRW-019, MRW-020]
+      - name: "Doctor Dashboard"
+        tasks: [MRW-021]
+      - name: "Admin Dashboard"
+        tasks: [MRW-022, MRW-023, MRW-024, MRW-025]
+      - name: "Polish & Finalization"
+        tasks: [MRW-026, MRW-027, MRW-028, MRW-029]
